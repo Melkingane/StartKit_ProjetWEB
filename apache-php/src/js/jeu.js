@@ -12,6 +12,7 @@ createApp({
             message: 'Clique sur les objets de la carte. Zoome pour en découvrir d\'autres.',
             objetCode: null,     // objet bloqué par code dont le formulaire est ouvert
             codeSaisi: '',
+            enCours: false,      // false tant que la fenêtre d'accueil est ouverte
             fini: false,
             triche: false,       // case « tricher » cochée ?
             aTriche: false,      // la triche a-t-elle été utilisée au moins une fois ? (pénalité)
@@ -43,7 +44,6 @@ createApp({
             attribution: '&copy; OpenStreetMap',
         }).addTo(this.carte);
         this.marqueurs = {};  // id objet -> { objet, marqueur }
-        this.debut = Date.now();  // début de la partie, pour le score
 
         // Heatmap de tous les objets, servie en WMS par GeoServer (couche escape:objet, style heatmap).
         // Créée ici mais ajoutée à la carte seulement quand la case « tricher » est cochée.
@@ -64,6 +64,12 @@ createApp({
     },
 
     methods: {
+        // Bouton « Jouer » : ferme la fenêtre d'accueil et lance le chrono du score
+        jouer() {
+            this.enCours = true;
+            this.debut = Date.now();
+        },
+
         // Crée le marqueur d'un objet avec son icône (url, taille, ancre) et le rend cliquable
         ajouterObjet(objet) {
             const icone = L.icon({

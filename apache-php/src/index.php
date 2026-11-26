@@ -66,14 +66,15 @@ Flight::route('POST /api/scores', function () {
     Flight::json($requete->fetch(), 201);
 });
 
+// Ancienne adresse du jeu
 Flight::route('/jeu', function () {
-    Flight::render('jeu');
+    Flight::redirect('/');
 });
 
-// Accueil avec le Hall of fame : 10 meilleurs scores (à égalité, le plus ancien d'abord)
+// Jeu, avec en fenêtre d'accueil les règles et le Hall of fame : 10 meilleurs scores (à égalité, le plus ancien d'abord)
 Flight::route('/', function() {
     $scores = Flight::db()->query('SELECT pseudo, points, date FROM score ORDER BY points DESC, date LIMIT 10')->fetchAll();
-    Flight::render('accueil', ['scores' => $scores]);
+    Flight::render('jeu', ['scores' => $scores]);
 });
 
 Flight::route('/test-db', function () {

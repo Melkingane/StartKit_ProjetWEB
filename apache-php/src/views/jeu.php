@@ -25,6 +25,23 @@
         .inventaire img { height: 32px; }
         .aide { font-size: .85rem; }
 
+        /* Fenêtre d'accueil par-dessus la carte (z-index au-dessus des couches Leaflet) */
+        .accueil { position: fixed; inset: 0; z-index: 2000; overflow-y: auto; background: rgba(29, 26, 22, .55); }
+        .accueil main {
+            max-width: 640px; margin: 2rem auto; padding: 2rem 1.5rem;
+            background-color: var(--papier);
+            background-image: radial-gradient(rgba(29, 26, 22, .08) 1px, transparent 1px);
+            background-size: 6px 6px;
+            box-shadow: 4px 6px 0 rgba(29, 26, 22, .35);
+        }
+        .accueil h1 { font-size: 3rem; }
+        .accueil .note { margin: 2rem 0; }
+        .accueil ol { line-height: 1.6; }
+        .jouer { font-size: 1.3rem; padding: .6rem 1.6rem; transform: rotate(1deg); }
+        .hall { font-family: var(--machine); padding-left: 1.5rem; }
+        .hall li { border-bottom: 1px dashed var(--encre); padding: .3rem 0; }
+        .hall b { float: right; }
+
         @media (max-width: 700px) {
             #app { flex-direction: column; }
             #carte { border-right: 0; border-bottom: 2px solid var(--encre); }
@@ -47,7 +64,7 @@
                     <input id="pseudo" v-model="pseudo" maxlength="30" required>
                     <button>Enregistrer</button>
                 </form>
-                <p v-else>Score enregistré ! <a href="/">Voir le Hall of fame</a></p>
+                <p v-else>Score enregistré ! <a href="/">Voir le Hall of fame</a> (nouvelle partie)</p>
             </template>
 
             <form v-if="objetCode" @submit.prevent="verifierCode">
@@ -70,6 +87,40 @@
                 </li>
             </ul>
         </aside>
+
+        <!-- Fenêtre d'accueil : histoire, règles, Hall of fame. « Jouer » la ferme et lance le chrono. -->
+        <div class="accueil" v-if="!enCours">
+            <main>
+                <h1>La recette de papi</h1>
+                <div class="note">
+                    Le patron d'un pub irlandais part à la recherche de la recette de bière parfaite
+                    de son arrière-grand-père. Une seule piste : une lettre laissée par papi, quelque part à Dublin.
+                </div>
+
+                <h2>Comment jouer</h2>
+                <ol>
+                    <li>Clique sur les objets de la carte. Zoome : certains n'apparaissent que de près.</li>
+                    <li>Les objets récupérés vont dans ton inventaire.</li>
+                    <li>Un objet bloqué s'ouvre avec le bon objet sélectionné dans l'inventaire, ou avec le bon code.</li>
+                    <li>Lis bien les messages : ils contiennent les indices.</li>
+                </ol>
+
+                <p><button class="jouer" @click="jouer">Jouer</button></p>
+
+                <h2>Hall of fame</h2>
+                <p class="aide">Score = 10 000 − 1 par seconde de jeu − 100 par mauvais code − 1 000 si la triche a été utilisée.</p>
+                <?php if (!$scores): ?>
+                    <p>Aucun score pour l'instant. Sois le premier !</p>
+                <?php else: ?>
+                    <!-- v-pre : Vue n'interprète pas les pseudos ; htmlspecialchars : le HTML d'un pseudo reste du texte -->
+                    <ol class="hall" v-pre>
+                        <?php foreach ($scores as $s): ?>
+                            <li><span><?= htmlspecialchars($s['pseudo']) ?></span> <b><?= $s['points'] ?></b></li>
+                        <?php endforeach; ?>
+                    </ol>
+                <?php endif; ?>
+            </main>
+        </div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

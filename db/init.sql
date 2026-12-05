@@ -1,15 +1,8 @@
 -- Activer PostGIS
 CREATE EXTENSION IF NOT EXISTS postgis;
 
--- Table d'exemple du starter kit (utilisée par /test-db)
-CREATE TABLE IF NOT EXISTS points (
-    id SERIAL PRIMARY KEY,
-    name TEXT,
-    geom geometry(Point, 4326)
-);
-
--- Rejouable : on repart de zéro
-DROP TABLE IF EXISTS score, objet_bloque, objet_code, objet;
+-- Rejouable : on repart de zéro (points = table d'exemple du starter kit, plus utilisée)
+DROP TABLE IF EXISTS points, score, objet_bloque, objet_code, objet;
 
 -- Objet (classe abstraite) : attributs communs à tous les objets
 CREATE TABLE objet (

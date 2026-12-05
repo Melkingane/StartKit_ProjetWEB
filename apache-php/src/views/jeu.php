@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>La recette de papi</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="/css/style.css?v=<?= filemtime(__DIR__ . '/../css/style.css') ?>">
+    <link rel="stylesheet" href="/css/style.css">
     <style>
         #app { display: flex; height: 100vh; }
         #carte { flex: 1; border-right: 2px solid var(--encre); }
@@ -73,7 +73,7 @@
                 <button>Valider</button>
             </form>
 
-            <p class="aide"><label><input type="checkbox" v-model="triche"> Tricher (afficher où sont les objets)</label></p>
+            <p class="aide"><label><input type="checkbox" v-model="triche" @change="basculerTriche"> Tricher (afficher où sont les objets)</label></p>
 
             <h2>Inventaire</h2>
             <p class="aide" v-if="inventaire.length === 0">Vide.</p>
@@ -109,23 +109,17 @@
 
                 <h2>Hall of fame</h2>
                 <p class="aide">Score = 10 000 − 1 par seconde de jeu − 100 par mauvais code − 1 000 si la triche a été utilisée.</p>
-                <?php if (!$scores): ?>
-                    <p>Aucun score pour l'instant. Sois le premier !</p>
-                <?php else: ?>
-                    <!-- v-pre : Vue n'interprète pas les pseudos ; htmlspecialchars : le HTML d'un pseudo reste du texte -->
-                    <ol class="hall" v-pre>
-                        <?php foreach ($scores as $s): ?>
-                            <li><span><?= htmlspecialchars($s['pseudo']) ?></span> <b><?= $s['points'] ?></b></li>
-                        <?php endforeach; ?>
-                    </ol>
-                <?php endif; ?>
+                <p v-if="scores.length === 0">Aucun score pour l'instant. Sois le premier !</p>
+                <!-- {{ }} affiche le pseudo comme du texte : un pseudo contenant du HTML n'est pas interprété -->
+                <ol class="hall" v-else>
+                    <li v-for="s in scores"><span>{{ s.pseudo }}</span> <b>{{ s.points }}</b></li>
+                </ol>
             </main>
         </div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
-    <!-- ?v=date de modification : le navigateur recharge le fichier dès qu'il change -->
-    <script src="/js/jeu.js?v=<?= filemtime(__DIR__ . '/../js/jeu.js') ?>"></script>
+    <script src="/js/jeu.js"></script>
 </body>
 </html>

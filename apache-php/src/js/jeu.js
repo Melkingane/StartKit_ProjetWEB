@@ -20,19 +20,8 @@ createApp({
             score: null,         // calculé à la fin de la partie
             pseudo: '',
             scoreEnregistre: false,
+            scores: [],          // Hall of fame (top 10), chargé depuis l'API
         };
-    },
-
-    // Case « tricher » : affiche / masque la heatmap GeoServer, et retient qu'elle a servi
-    watch: {
-        triche(active) {
-            if (active) {
-                this.heatmap.addTo(this.carte);
-                this.aTriche = true;
-            } else {
-                this.heatmap.remove();
-            }
-        },
     },
 
     // Création de la carte une fois le HTML en place, puis chargement des objets de départ.
@@ -47,13 +36,16 @@ createApp({
 
         // Heatmap de tous les objets, servie en WMS par GeoServer (couche escape:objet, style heatmap).
         // Créée ici mais ajoutée à la carte seulement quand la case « tricher » est cochée.
-        // pane overlayPane : au-dessus du fond de carte et hors du filtre sépia appliqué aux tuiles.
-        this.heatmap = L.tileLayer.wms(`${location.protocol}//${location.hostname}:8080/geoserver/escape/wms`, {
+        this.heatmap = L.tileLayer.wms('http://localhost:8080/geoserver/escape/wms', {
             layers: 'escape:objet',
             format: 'image/png',
             transparent: true,
-            pane: 'overlayPane',
         });
+
+        // Hall of fame de la fenêtre d'accueil : 10 meilleurs scores, demandés à l'API dès le chargement
+        fetch('/api/scores')
+            .then(reponse => reponse.json())
+            .then(scores => this.scores = scores);
 
         // À chaque changement de zoom, on montre/cache les objets selon leur zoom minimal
         this.carte.on('zoomend', () => this.majVisibilite());
@@ -68,6 +60,16 @@ createApp({
         jouer() {
             this.enCours = true;
             this.debut = Date.now();
+        },
+
+        // Case « tricher » cochée / décochée : affiche ou masque la heatmap GeoServer, et retient qu'elle a servi
+        basculerTriche() {
+            if (this.triche) {
+                this.heatmap.addTo(this.carte);
+                this.aTriche = true;
+            } else {
+                this.heatmap.remove();
+            }
         },
 
         // Crée le marqueur d'un objet avec son icône (url, taille, ancre) et le rend cliquable
@@ -122,27 +124,31 @@ createApp({
                         this.selection = null;
                         this.debloquer(objet);
                     } else {
-                        this.message = `${objet.nom} est bloqué. Indice : ${objet.indice}`;
+                        // Pas le bon objet : on demande à l'API l'objet bloquant, pour afficher son nom avec l'indice
+                        fetch(`/api/objets/${objet.id_debloquant}`)
+                            .then(reponse => reponse.json())
+                            .then(bloquant => {
+                                this.message = `${objet.nom} est bloqué. Il te faut : ${bloquant.nom}. Indice : ${objet.indice}`;
+                            });
                     }
                     break;
 
-                // Bloqué par code : ouvre le formulaire de saisie du code
+                // Bloqué par code : on demande l'objet à l'API (indice et code attendu), puis on ouvre le formulaire
                 case 'bloque_code':
-                    this.objetCode = objet;
-                    this.codeSaisi = '';
-                    this.message = `${objet.nom} est verrouillé par un code. Indice : ${objet.indice}`;
+                    fetch(`/api/objets/${objet.id}`)
+                        .then(reponse => reponse.json())
+                        .then(objetCode => {
+                            this.objetCode = objetCode;
+                            this.codeSaisi = '';
+                            this.message = `${objetCode.nom} est verrouillé par un code. Indice : ${objetCode.indice}`;
+                        });
                     break;
             }
         },
 
-        // Met une réponse sous forme comparable : minuscules, sans espaces en trop ("  Elle  est BONNE " -> "elle est bonne")
-        normaliser(texte) {
-            return texte.trim().replace(/\s+/g, ' ').toLowerCase();
-        },
-
-        // Soumission du formulaire : vérifie la réponse saisie pour l'objet bloqué par code
+        // Soumission du formulaire : vérifie le code saisi (espaces autour ignorés) pour l'objet bloqué par code
         verifierCode() {
-            if (this.normaliser(this.codeSaisi) === this.normaliser(this.objetCode.code_attendu)) {
+            if (this.codeSaisi.trim() === this.objetCode.code_attendu) {
                 const objet = this.objetCode;
                 this.objetCode = null;
                 this.debloquer(objet);

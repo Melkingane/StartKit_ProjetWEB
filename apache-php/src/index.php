@@ -66,31 +66,15 @@ Flight::route('POST /api/scores', function () {
     Flight::json($requete->fetch(), 201);
 });
 
-// Ancienne adresse du jeu
-Flight::route('/jeu', function () {
-    Flight::redirect('/');
-});
-
-// Jeu, avec en fenêtre d'accueil les règles et le Hall of fame : 10 meilleurs scores (à égalité, le plus ancien d'abord)
-Flight::route('/', function() {
+// GET api/scores : Hall of fame, 10 meilleurs scores (à égalité, le plus ancien d'abord)
+Flight::route('GET /api/scores', function () {
     $scores = Flight::db()->query('SELECT pseudo, points, date FROM score ORDER BY points DESC, date LIMIT 10')->fetchAll();
-    Flight::render('jeu', ['scores' => $scores]);
+    Flight::json($scores);
 });
 
-Flight::route('/test-db', function () {
-    $host = 'db';
-    $port = 5432;
-    $dbname = 'mydb';
-    $user = 'postgres';
-    $pass = 'postgres';
-
-    // Connexion BDD
-    $link = pg_connect("host=$host port=$port dbname=$dbname user=$user password=$pass");
-
-    $sql = "SELECT * FROM points";
-    $query = pg_query($link, $sql);
-    $results = pg_fetch_all($query);
-    Flight::json($results);
+// Page d'accueil = le jeu, avec la fenêtre règles + Hall of fame
+Flight::route('/', function() {
+    Flight::render('jeu');
 });
 
 Flight::start();

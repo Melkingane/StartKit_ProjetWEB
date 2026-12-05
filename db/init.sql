@@ -84,3 +84,6 @@ INSERT INTO objet_bloque (id_objet, indice, id_libere, id_debloquant, code) VALU
 (10, 'Apportez-nous la carte à déchiffrer.',                        11, 9,    NULL),
 (12, 'Papi voulait une photo…',                                     13, 1,    NULL),
 (13, 'Il vous faut le code confié au contact.',                     14, NULL, '1516');
+
+
+--docker compose exec -t db pg_dump --inserts -U postgres -d mydb > ./db/backup.sql

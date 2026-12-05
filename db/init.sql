@@ -8,7 +8,7 @@ DROP TABLE IF EXISTS points, score, objet_bloque, objet_code, objet;
 CREATE TABLE objet (
     id            SERIAL PRIMARY KEY,
     nom           TEXT NOT NULL,
-    type          TEXT NOT NULL CHECK (type IN ('recuperable', 'code', 'bloque_objet', 'bloque_code')),
+    type          TEXT NOT NULL,                   -- 'recuperable', 'code', 'bloque_objet' ou 'bloque_code'
     geom          geometry(Point, 4326) NOT NULL,
     zoom_min      INTEGER NOT NULL DEFAULT 0,      -- visible à partir de ce niveau de zoom
     icone_url     TEXT NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE objet (
 -- ObjetCode : affiche un code à 4 chiffres
 CREATE TABLE objet_code (
     id_objet INTEGER PRIMARY KEY REFERENCES objet(id) ON DELETE CASCADE,
-    code     CHAR(4) NOT NULL CHECK (code ~ '^[0-9]{4}$')
+    code     CHAR(4) NOT NULL
 );
 
 -- ObjetBloqueParObjet / ObjetBloqueParCode : même table, ils partagent indice et objet libéré
@@ -33,16 +33,14 @@ CREATE TABLE objet_bloque (
     indice        TEXT,
     id_libere     INTEGER NOT NULL REFERENCES objet(id),  -- objet qui apparaît une fois débloqué
     id_debloquant INTEGER REFERENCES objet(id),           -- bloqué par objet : l'objet d'inventaire attendu
-    code          TEXT,                                   -- bloqué par code : la réponse attendue (chiffres ou texte)
-    CHECK ((id_debloquant IS NULL) <> (code IS NULL))     -- exactement l'un des deux
+    code          TEXT                                    -- bloqué par code : la réponse attendue
 );
 
 -- Scores du Hall of fame
 CREATE TABLE score (
     id     SERIAL PRIMARY KEY,
     pseudo TEXT NOT NULL,
-    points INTEGER NOT NULL,
-    date   TIMESTAMPTZ NOT NULL DEFAULT now()
+    points INTEGER NOT NULL
 );
 
 -- Scénario « La recette de papi » (voir scenario.md)
@@ -82,7 +80,7 @@ INSERT INTO objet_code (id_objet, code) VALUES (11, '1516');
 
 INSERT INTO objet_bloque (id_objet, indice, id_libere, id_debloquant, code) VALUES
 (3,  'Je ne reçois que sur recommandation.',                        4,  2,    NULL),
-(4,  '« Big Brother is watching you. » De quelle œuvre vient cette phrase ?', 5, NULL, '1984'),
+(4,  '« Big Brother is watching you. » De quelle œuvre vient cette phrase ? (4 chiffres)', 5, NULL, '1984'),
 (6,  'Entrée sur invitation.',                                      7,  5,    NULL),
 (8,  'Lequel est le voleur ? Il faudrait une preuve de son trajet.', 9,  7,    NULL),
 (10, 'Apportez-nous la carte à déchiffrer.',                        11, 9,    NULL),

@@ -59,7 +59,7 @@ PostgreSQL et PostGIS. Le modèle de la consigne est implémenté avec **une tab
 | `objet` | `Objet` (abstraite) | `nom`, `geom` (Point), `zoom_min`, icône, `depart`, plus `type`, `final` et `message` |
 | `objet_code` | `ObjetCode` | `code` à 4 chiffres |
 | `objet_bloque` | `ObjetBloqueParObjet` et `ObjetBloqueParCode` | `indice`, `id_libere`, et soit `id_debloquant`, soit `code` |
-| `score` | — | `pseudo`, `points`, `date` |
+| `score` | — | `pseudo`, `points` |
 
 **Choix et justifications :**
 - **Position** : `geometry(Point, 4326)`. Coordonnées GPS (WGS84), le système qu'utilisent Leaflet et GeoServer.
@@ -68,7 +68,6 @@ PostgreSQL et PostGIS. Le modèle de la consigne est implémenté avec **une tab
 - **Une seule table `objet_bloque`** pour les deux sortes d'objets bloqués. Dans le diagramme, `ObjetBloqueParCode` hérite de `ObjetBloqueParObjet` : les deux partagent l'indice et l'objet libéré.
   - Un objet bloqué par objet renseigne `id_debloquant`, l'objet à sélectionner dans l'inventaire.
   - Un objet bloqué par code renseigne `code`, la réponse attendue.
-  - Une contrainte `CHECK` impose exactement l'un des deux.
 - **`idBloque` du diagramme** : il est remplacé par deux colonnes explicites, `id_libere` (l'objet qui apparaît) et `id_debloquant` (l'objet qui ouvre). Un objet bloqué a besoin des deux informations.
 - **`type`** dit à quelle sous-classe appartient l'objet. Le client s'en sert pour choisir l'action au clic.
 - **Colonnes ajoutées au modèle** :
@@ -76,7 +75,7 @@ PostgreSQL et PostGIS. Le modèle de la consigne est implémenté avec **une tab
   - `message` contient le texte narratif affiché au clic ou après un déblocage.
 
   Grâce à ces deux colonnes, **le scénario est entièrement dans la base**. Le code ne connaît aucun objet en dur : on modifie ou on enrichit le jeu sans toucher au code.
-- **Codes** : `objet_code.code` est contraint à 4 chiffres. La réponse attendue par un objet bloqué par code est un texte, ce qui la laisse libre (ici `1984` et `1516`).
+- **Codes** : `objet_code.code` est un `CHAR(4)` (code à 4 chiffres). La réponse attendue par un objet bloqué par code est un texte (ici `1984` et `1516`) ; l'indice précise qu'elle fait 4 chiffres.
 - **Clés étrangères** (`REFERENCES`) : un objet libéré ou débloquant doit exister.
 
 ## API (PHP, FlightPHP)
@@ -99,8 +98,7 @@ PostgreSQL et PostGIS. Le modèle de la consigne est implémenté avec **une tab
   - les codes restent des chaînes, pour conserver un éventuel zéro initial (`"0042"`).
 - **Sécurité** :
   - requêtes préparées (`prepare` puis `execute`), donc pas d'injection SQL ;
-  - l'identifiant de `api/objets/N` est limité à des chiffres ;
-  - `POST api/scores` vérifie que le pseudo fait 1 à 30 caractères et que les points sont un entier de 0 à 10 000, sinon il répond par une erreur 400.
+  - l'identifiant de `api/objets/N` est limité à des chiffres.
 
 ## Interface web (Vue.js et Leaflet)
 
@@ -162,11 +160,6 @@ score = 10 000 − 1 par seconde de jeu − 100 par mauvais code − 1 000 si la
 - **Les mauvais codes** coûtent 100 points chacun, pour décourager l'essai au hasard.
 - **La triche** coûte 1 000 points dès que la case a été cochée une seule fois, même si elle est décochée ensuite.
 - À la fin, le joueur saisit son pseudo et le score est enregistré avec `POST api/scores`.
-
-## Limites connues
-
-- **Les codes attendus sont visibles dans les réponses de l'API.** La consigne fait vérifier le code côté client, et la case « Tricher » fait de toute façon partie du jeu.
-- **Le score est calculé par le navigateur**, puis seulement contrôlé par l'API (bornes). Pour empêcher un faux score, il faudrait que le serveur suive toute la partie, ce qui dépasse le sujet.
 
 ## Solutions
 

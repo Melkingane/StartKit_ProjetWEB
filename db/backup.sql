@@ -128,8 +128,7 @@ CREATE TABLE public.objet (
     ancre_y integer NOT NULL,
     depart boolean DEFAULT false NOT NULL,
     final boolean DEFAULT false NOT NULL,
-    message text,
-    CONSTRAINT objet_type_check CHECK ((type = ANY (ARRAY['recuperable'::text, 'code'::text, 'bloque_objet'::text, 'bloque_code'::text])))
+    message text
 );
 
 
@@ -144,8 +143,7 @@ CREATE TABLE public.objet_bloque (
     indice text,
     id_libere integer NOT NULL,
     id_debloquant integer,
-    code text,
-    CONSTRAINT objet_bloque_check CHECK (((id_debloquant IS NULL) <> (code IS NULL)))
+    code text
 );
 
 
@@ -157,8 +155,7 @@ ALTER TABLE public.objet_bloque OWNER TO postgres;
 
 CREATE TABLE public.objet_code (
     id_objet integer NOT NULL,
-    code character(4) NOT NULL,
-    CONSTRAINT objet_code_code_check CHECK ((code ~ '^[0-9]{4}$'::text))
+    code character(4) NOT NULL
 );
 
 
@@ -193,8 +190,7 @@ ALTER SEQUENCE public.objet_id_seq OWNED BY public.objet.id;
 CREATE TABLE public.score (
     id integer NOT NULL,
     pseudo text NOT NULL,
-    points integer NOT NULL,
-    date timestamp with time zone DEFAULT now() NOT NULL
+    points integer NOT NULL
 );
 
 
@@ -261,12 +257,12 @@ INSERT INTO public.objet VALUES (14, 'Viaduc Café (av. Daumesnil, Paris 12e)', 
 --
 
 INSERT INTO public.objet_bloque VALUES (3, 'Je ne reçois que sur recommandation.', 4, 2, NULL);
-INSERT INTO public.objet_bloque VALUES (4, '« Big Brother is watching you. » De quelle œuvre vient cette phrase ?', 5, NULL, '1984');
 INSERT INTO public.objet_bloque VALUES (6, 'Entrée sur invitation.', 7, 5, NULL);
 INSERT INTO public.objet_bloque VALUES (8, 'Lequel est le voleur ? Il faudrait une preuve de son trajet.', 9, 7, NULL);
 INSERT INTO public.objet_bloque VALUES (10, 'Apportez-nous la carte à déchiffrer.', 11, 9, NULL);
 INSERT INTO public.objet_bloque VALUES (12, 'Papi voulait une photo…', 13, 1, NULL);
 INSERT INTO public.objet_bloque VALUES (13, 'Il vous faut le code confié au contact.', 14, NULL, '1516');
+INSERT INTO public.objet_bloque VALUES (4, '« Big Brother is watching you. » De quelle œuvre vient cette phrase ? (4 chiffres)', 5, NULL, '1984');
 
 
 --
@@ -280,8 +276,8 @@ INSERT INTO public.objet_code VALUES (11, '1516');
 -- Data for Name: score; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.score VALUES (3, 'Mel', 9909, '2026-11-26 09:19:13.65816+00');
-INSERT INTO public.score VALUES (5, 'zizou', 8546, '2026-11-26 09:54:17.542064+00');
+INSERT INTO public.score VALUES (3, 'Mel', 9909);
+INSERT INTO public.score VALUES (5, 'zizou', 8546);
 
 
 --
@@ -337,7 +333,7 @@ SELECT pg_catalog.setval('public.objet_id_seq', 14, true);
 -- Name: score_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.score_id_seq', 5, true);
+SELECT pg_catalog.setval('public.score_id_seq', 6, true);
 
 
 --

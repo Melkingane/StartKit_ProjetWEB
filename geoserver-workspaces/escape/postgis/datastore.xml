@@ -10,7 +10,7 @@
     <entry key="schema">public</entry>
     <entry key="database">mydb</entry>
     <entry key="port">5432</entry>
-    <entry key="passwd">crypt2:QhHiX3xnyKJN7bKXuWQ0nkVy/xtZzUKlUvdsuKLgUhc=</entry>
+    <entry key="passwd">postgres</entry>
     <entry key="dbtype">postgis</entry>
     <entry key="host">db</entry>
     <entry key="namespace">http://escape</entry>

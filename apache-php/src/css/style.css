@@ -1,10 +1,8 @@
-/* Style « carnet d'enquête » (Lo-Fi) commun à l'accueil et au jeu */
-
 :root {
-    --papier: #EDE4CF;    /* fond jaune papier */
-    --encre: #1D1A16;     /* texte */
-    --rose: #FF006E;      /* accent (impression décalée, sélection) */
-    --cyan: #00B3A4;      /* second passage d'impression */
+    --papier: #EDE4CF;
+    --encre: #1D1A16;
+    --rose: #FF006E;
+    --cyan: #00B3A4;
     --scotch: rgba(255, 250, 220, .7);
     --titre: "Times New Roman", Times, serif;
     --machine: "Courier New", Courier, monospace;
@@ -18,11 +16,11 @@ body {
     color: var(--encre);
     font-family: var(--texte);
     background-color: var(--papier);
-    background-image: radial-gradient(rgba(29, 26, 22, .08) 1px, transparent 1px);  /* trame de points */
+    background-image: radial-gradient(rgba(29, 26, 22, .08) 1px, transparent 1px);
     background-size: 6px 6px;
 }
 
-/* Titre : légèrement penché, avec un décalage d'impression rose/cyan */
+/* Titre */
 h1 {
     font-family: var(--titre);
     font-size: 2.2rem;
@@ -41,7 +39,7 @@ h2 {
 
 a { color: var(--encre); }
 
-/* Note scotchée : un rectangle de papier blanc penché, avec un bout de scotch en haut */
+/* Note */
 .note {
     position: relative;
     background: #FFFDF6;
@@ -65,7 +63,7 @@ a { color: var(--encre); }
     transform: rotate(3deg);
 }
 
-/* Boutons et champs : bord à l'encre, police machine à écrire */
+/* Boutons et champs */
 button, .bouton, input:not([type=checkbox]) {
     font-family: var(--machine);
     font-size: 1rem;

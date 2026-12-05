@@ -1,50 +1,48 @@
--- Activer PostGIS
 CREATE EXTENSION IF NOT EXISTS postgis;
 
--- Rejouable : on repart de zéro (points = table d'exemple du starter kit, plus utilisée)
+-- Pour pouvoir relancer le script
 DROP TABLE IF EXISTS points, score, objet_bloque, objet_code, objet;
 
--- Objet (classe abstraite) : attributs communs à tous les objets
+-- Objet (classe abstraite)
 CREATE TABLE objet (
     id            SERIAL PRIMARY KEY,
     nom           TEXT NOT NULL,
-    type          TEXT NOT NULL,                   -- 'recuperable', 'code', 'bloque_objet' ou 'bloque_code'
+    type          TEXT NOT NULL,                   -- recuperable, code, bloque_objet ou bloque_code
     geom          geometry(Point, 4326) NOT NULL,
-    zoom_min      INTEGER NOT NULL DEFAULT 0,      -- visible à partir de ce niveau de zoom
+    zoom_min      INTEGER NOT NULL DEFAULT 0,      -- zoom minimal pour être visible
     icone_url     TEXT NOT NULL,
-    icone_largeur INTEGER NOT NULL,                -- taille en pixels
+    icone_largeur INTEGER NOT NULL,
     icone_hauteur INTEGER NOT NULL,
-    ancre_x       INTEGER NOT NULL,                -- point de l'icône posé sur la position
+    ancre_x       INTEGER NOT NULL,
     ancre_y       INTEGER NOT NULL,
-    depart        BOOLEAN NOT NULL DEFAULT FALSE,  -- affiché dès le début de la partie
-    final         BOOLEAN NOT NULL DEFAULT FALSE,  -- le trouver termine la partie
-    message       TEXT                             -- texte affiché au clic (récupérable, code) ou après déblocage
+    depart        BOOLEAN NOT NULL DEFAULT FALSE,  -- visible au départ
+    final         BOOLEAN NOT NULL DEFAULT FALSE,  -- termine la partie
+    message       TEXT                             -- texte affiché au clic
 );
 
--- ObjetCode : affiche un code à 4 chiffres
+-- ObjetCode
 CREATE TABLE objet_code (
     id_objet INTEGER PRIMARY KEY REFERENCES objet(id) ON DELETE CASCADE,
     code     CHAR(4) NOT NULL
 );
 
--- ObjetBloqueParObjet / ObjetBloqueParCode : même table, ils partagent indice et objet libéré
+-- ObjetBloqueParObjet et ObjetBloqueParCode
 CREATE TABLE objet_bloque (
     id_objet      INTEGER PRIMARY KEY REFERENCES objet(id) ON DELETE CASCADE,
     indice        TEXT,
-    id_libere     INTEGER NOT NULL REFERENCES objet(id),  -- objet qui apparaît une fois débloqué
-    id_debloquant INTEGER REFERENCES objet(id),           -- bloqué par objet : l'objet d'inventaire attendu
-    code          TEXT                                    -- bloqué par code : la réponse attendue
+    id_libere     INTEGER NOT NULL REFERENCES objet(id),  -- objet qui apparaît
+    id_debloquant INTEGER REFERENCES objet(id),           -- objet à utiliser (bloqué par objet)
+    code          TEXT                                    -- réponse attendue (bloqué par code)
 );
 
--- Scores du Hall of fame
+-- Scores
 CREATE TABLE score (
     id     SERIAL PRIMARY KEY,
     pseudo TEXT NOT NULL,
     points INTEGER NOT NULL
 );
 
--- Scénario « La recette de papi » (voir scenario.md)
--- Icônes : Twemoji (CC-BY 4.0), 32x32 px, ancrées en leur centre (16, 16)
+-- Scénario
 INSERT INTO objet (id, nom, type, geom, zoom_min, icone_url, icone_largeur, icone_hauteur, ancre_x, ancre_y, depart, final, message) VALUES
 (1,  'Pub à Dublin (lettre de papi)',          'recuperable',  ST_SetSRID(ST_MakePoint(-6.26430, 53.34550), 4326), 4,  'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/2709.svg',  32, 32, 16, 16, TRUE,  FALSE,
  'Lettre de papi : « Rends-toi à la capitale du pays de la bière. » Un aigle est dessiné dessous. « Quand tout sera terminé, prends une photo de toi avec la tour Eiffel. »'),

@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 require_once 'flight/Flight.php';
 
-// Connexion PDO partagée : Flight::db() renvoie toujours la même instance.
-// PDO (PHP >= 8.1) rend les int/bool/float PostgreSQL avec leur vrai type PHP, donc bien typés en JSON.
+// Connexion à la base, réutilisée avec Flight::db()
 Flight::register('db', PDO::class, ['pgsql:host=db;port=5432;dbname=mydb', 'postgres', 'postgres', [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]]);
 
-// Requête commune aux routes objets : un objet + les champs de sa sous-classe (NULL sinon).
-// Géométrie renvoyée en lon/lat numériques (directement utilisables par la carte).
-// objet_code.code et objet_bloque.code ont le même nom : on renomme le second en code_attendu.
+// Objet + champs de sa sous-classe. objet_bloque.code est renommé code_attendu (même nom que objet_code.code)
 const SQL_OBJETS = "
     SELECT o.id, o.nom, o.type,
            ST_X(o.geom) AS lon, ST_Y(o.geom) AS lat,
@@ -26,22 +23,22 @@ const SQL_OBJETS = "
     LEFT JOIN objet_bloque b ON b.id_objet = o.id
 ";
 
-// PDO sous PHP 8.2 rend les décimaux en texte : on convertit lon/lat en nombres
+// lon et lat arrivent en texte, on les convertit en nombres
 function typerObjet(array $objet): array {
     $objet['lon'] = (float) $objet['lon'];
     $objet['lat'] = (float) $objet['lat'];
     return $objet;
 }
 
-// GET api/objets : objets visibles au début de la partie
+// GET api/objets : objets de départ
 Flight::route('GET /api/objets', function () {
     $objets = Flight::db()->query(SQL_OBJETS . ' WHERE o.depart ORDER BY o.id')->fetchAll();
     Flight::json(array_map('typerObjet', $objets));
 });
 
-// GET api/objets/N : un objet (objet libéré, objet bloquant...)
+// GET api/objets/N : un objet
 Flight::route('GET /api/objets/@id:[0-9]+', function (string $id) {
-    $requete = Flight::db()->prepare(SQL_OBJETS . ' WHERE o.id = ?');  // requête préparée : pas d'injection SQL
+    $requete = Flight::db()->prepare(SQL_OBJETS . ' WHERE o.id = ?');
     $requete->execute([(int) $id]);
     $objet = $requete->fetch();
     if ($objet === false) {
@@ -51,7 +48,7 @@ Flight::route('GET /api/objets/@id:[0-9]+', function (string $id) {
     Flight::json(typerObjet($objet));
 });
 
-// POST api/scores : enregistre un score { "pseudo": "...", "points": 1234 }
+// POST api/scores : enregistre un score
 Flight::route('POST /api/scores', function () {
     $donnees = Flight::request()->data;
     $requete = Flight::db()->prepare('INSERT INTO score (pseudo, points) VALUES (?, ?) RETURNING id, pseudo, points');
@@ -59,13 +56,13 @@ Flight::route('POST /api/scores', function () {
     Flight::json($requete->fetch(), 201);
 });
 
-// GET api/scores : Hall of fame, 10 meilleurs scores (à égalité, le premier enregistré d'abord : id croissant)
+// GET api/scores : 10 meilleurs scores
 Flight::route('GET /api/scores', function () {
     $scores = Flight::db()->query('SELECT pseudo, points FROM score ORDER BY points DESC, id LIMIT 10')->fetchAll();
     Flight::json($scores);
 });
 
-// Page d'accueil = le jeu, avec la fenêtre règles + Hall of fame
+// Accueil : le jeu
 Flight::route('/', function() {
     Flight::render('jeu');
 });

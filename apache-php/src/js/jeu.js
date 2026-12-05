@@ -1,68 +1,63 @@
-// Escape game : logique du client (Vue 3 + Leaflet)
-// Le scénario vient entièrement de l'API : ce code ne connaît aucun objet en dur.
-
 const { createApp } = Vue;
 
 createApp({
-    // État affiché par Vue (réactif)
     data() {
         return {
-            inventaire: [],      // objets récupérés (objets complets renvoyés par l'API)
-            selection: null,     // id de l'objet d'inventaire sélectionné, ou null
+            inventaire: [],
+            selection: null,     // id de l'objet sélectionné dans l'inventaire
             message: 'Clique sur les objets de la carte. Zoome pour en découvrir d\'autres.',
-            objetCode: null,     // objet bloqué par code dont le formulaire est ouvert
+            objetCode: null,     // objet dont le formulaire de code est ouvert
             codeSaisi: '',
-            enCours: false,      // false tant que la fenêtre d'accueil est ouverte
+            enCours: false,
             fini: false,
-            triche: false,       // case « tricher » cochée ?
-            aTriche: false,      // la triche a-t-elle été utilisée au moins une fois ? (pénalité)
-            erreurs: 0,          // nombre de mauvais codes saisis (pénalité)
-            score: null,         // calculé à la fin de la partie
+            triche: false,
+            aTriche: false,      // pénalité si la triche a servi
+            erreurs: 0,          // mauvais codes
+            score: null,
             pseudo: '',
             scoreEnregistre: false,
-            scores: [],          // Hall of fame (top 10), chargé depuis l'API
+            scores: [],          // Hall of fame
         };
     },
 
-    // Création de la carte une fois le HTML en place, puis chargement des objets de départ.
-    // carte et marqueurs ne sont pas dans data() : Leaflet ne doit pas être rendu réactif par Vue.
+    // Création de la carte (hors de data() car elle n'a pas besoin d'être réactive)
     mounted() {
-        this.carte = L.map('carte').setView([50, 5], 5);  // vue sur l'Europe de l'Ouest
+        this.carte = L.map('carte').setView([50, 5], 5);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap',
         }).addTo(this.carte);
-        this.marqueurs = {};  // id objet -> { objet, marqueur }
+        this.marqueurs = {};
 
-        // Heatmap de tous les objets, servie en WMS par GeoServer (couche escape:objet, style heatmap).
-        // Créée ici mais ajoutée à la carte seulement quand la case « tricher » est cochée.
+        // Heatmap GeoServer, ajoutée seulement quand on triche
         this.heatmap = L.tileLayer.wms('http://localhost:8080/geoserver/escape/wms', {
             layers: 'escape:objet',
             format: 'image/png',
             transparent: true,
         });
 
-        // Hall of fame de la fenêtre d'accueil : 10 meilleurs scores, demandés à l'API dès le chargement
+        // Hall of fame
         fetch('/api/scores')
             .then(reponse => reponse.json())
             .then(scores => this.scores = scores);
 
-        // À chaque changement de zoom, on montre/cache les objets selon leur zoom minimal
+        // Affiche ou cache les objets à chaque zoom
         this.carte.on('zoomend', () => this.majVisibilite());
 
+        // Objets de départ
         fetch('/api/objets')
             .then(reponse => reponse.json())
             .then(objets => objets.forEach(objet => this.ajouterObjet(objet)));
     },
 
     methods: {
-        // Bouton « Jouer » : ferme la fenêtre d'accueil et lance le chrono du score
+        // Bouton Jouer : ferme l'accueil et lance le chrono
         jouer() {
             this.enCours = true;
             this.debut = Date.now();
         },
 
-        // Case « tricher » cochée / décochée : affiche ou masque la heatmap GeoServer, et retient qu'elle a servi
+        // Case tricher : affiche ou masque la heatmap
         basculerTriche() {
             if (this.triche) {
                 this.heatmap.addTo(this.carte);
@@ -72,7 +67,7 @@ createApp({
             }
         },
 
-        // Crée le marqueur d'un objet avec son icône (url, taille, ancre) et le rend cliquable
+        // Crée le marqueur d'un objet avec son icône
         ajouterObjet(objet) {
             const icone = L.icon({
                 iconUrl: objet.icone_url,
@@ -85,13 +80,13 @@ createApp({
             this.majVisibilite();
         },
 
-        // Retire définitivement un objet de la carte (récupéré ou débloqué)
+        // Retire un objet de la carte
         retirerObjet(objet) {
             this.marqueurs[objet.id].marqueur.remove();
             delete this.marqueurs[objet.id];
         },
 
-        // Affiche un objet seulement si le zoom actuel atteint son zoom minimal
+        // Affiche les objets dont le zoom minimal est atteint
         majVisibilite() {
             const zoom = this.carte.getZoom();
             for (const { objet, marqueur } of Object.values(this.marqueurs)) {
@@ -100,11 +95,11 @@ createApp({
             }
         },
 
-        // Clic sur un objet de la carte : action selon son type
+        // Clic sur un objet : action selon son type
         cliquerObjet(objet) {
             this.objetCode = null;
             switch (objet.type) {
-                // Récupérable : passe dans l'inventaire et quitte la carte ; l'objet final termine la partie
+                // Récupérable : va dans l'inventaire, l'objet final termine la partie
                 case 'recuperable':
                     this.retirerObjet(objet);
                     this.inventaire.push(objet);
@@ -112,19 +107,18 @@ createApp({
                     if (objet.final) this.terminer();
                     break;
 
-                // Code : affiche son message et son code à 4 chiffres
+                // Code : affiche le code
                 case 'code':
                     this.message = `${objet.message ?? objet.nom} Code : ${objet.code}`;
                     break;
 
-                // Bloqué par objet : s'ouvre si le bon objet est sélectionné dans l'inventaire, sinon indice.
-                // L'objet utilisé reste dans l'inventaire (il peut resservir).
+                // Bloqué par objet : s'ouvre avec le bon objet sélectionné, sinon indice
                 case 'bloque_objet':
                     if (this.selection === objet.id_debloquant) {
                         this.selection = null;
                         this.debloquer(objet);
                     } else {
-                        // Pas le bon objet : on demande à l'API l'objet bloquant, pour afficher son nom avec l'indice
+                        // Mauvais objet : on demande à l'API le nom de l'objet attendu
                         fetch(`/api/objets/${objet.id_debloquant}`)
                             .then(reponse => reponse.json())
                             .then(bloquant => {
@@ -133,7 +127,7 @@ createApp({
                     }
                     break;
 
-                // Bloqué par code : on demande l'objet à l'API (indice et code attendu), puis on ouvre le formulaire
+                // Bloqué par code : on demande l'objet à l'API puis on ouvre le formulaire
                 case 'bloque_code':
                     fetch(`/api/objets/${objet.id}`)
                         .then(reponse => reponse.json())
@@ -146,7 +140,7 @@ createApp({
             }
         },
 
-        // Soumission du formulaire : vérifie le code saisi (espaces autour ignorés) pour l'objet bloqué par code
+        // Vérifie le code saisi
         verifierCode() {
             if (this.codeSaisi.trim() === this.objetCode.code_attendu) {
                 const objet = this.objetCode;
@@ -158,7 +152,7 @@ createApp({
             }
         },
 
-        // Débloque un objet : il disparaît et l'objet qu'il libère est demandé à l'API puis posé sur la carte
+        // Débloque l'objet et ajoute l'objet libéré (demandé à l'API)
         debloquer(objet) {
             this.retirerObjet(objet);
             fetch(`/api/objets/${objet.id_libere}`)
@@ -169,13 +163,12 @@ createApp({
                 });
         },
 
-        // Sélectionne / désélectionne un objet de l'inventaire (pour l'utiliser sur un objet bloqué)
+        // Sélectionne ou désélectionne un objet de l'inventaire
         selectionner(objet) {
             this.selection = this.selection === objet.id ? null : objet.id;
         },
 
-        // Fin de partie : calcul du score
-        // score = 10 000 − 1 par seconde − 100 par mauvais code − 1 000 si triche utilisée (minimum 0)
+        // Fin de partie : score = 10000 - secondes - 100 par mauvais code - 1000 si triche (minimum 0)
         terminer() {
             const secondes = Math.round((Date.now() - this.debut) / 1000);
             this.score = Math.max(0, 10000 - secondes - 100 * this.erreurs - (this.aTriche ? 1000 : 0));
@@ -183,7 +176,7 @@ createApp({
             this.message += ` Bravo, tu as terminé la partie en ${Math.floor(secondes / 60)} min ${secondes % 60} s !`;
         },
 
-        // Envoie le pseudo et le score à l'API pour le Hall of fame
+        // Envoie le score à l'API
         enregistrerScore() {
             fetch('/api/scores', {
                 method: 'POST',

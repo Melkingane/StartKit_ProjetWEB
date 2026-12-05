@@ -9,14 +9,14 @@
     <style>
         #app { display: flex; height: 100vh; }
         #carte { flex: 1; border-right: 2px solid var(--encre); }
-        .leaflet-tile-pane { filter: sepia(.2) saturate(.9); }  /* fond de carte vieilli, marqueurs intacts */
+        .leaflet-tile-pane { filter: sepia(.2) saturate(.9); }
         aside { width: 320px; padding: 1.5rem 1.2rem; overflow-y: auto; }
         h1 a { text-decoration: none; }
         form { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
         form label { width: 100%; font-family: var(--machine); }
         form input { flex: 1; min-width: 0; }
 
-        /* Inventaire : chaque objet est un petit ticket penché ; le sélectionné se redresse et passe en rose */
+        /* Inventaire */
         .inventaire { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
         .inventaire button { display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 130px; font-size: .8rem; border-style: dashed; }
         .inventaire li:nth-child(odd) button { transform: rotate(-2deg); }
@@ -25,7 +25,7 @@
         .inventaire img { height: 32px; }
         .aide { font-size: .85rem; }
 
-        /* Fenêtre d'accueil par-dessus la carte (z-index au-dessus des couches Leaflet) */
+        /* Fenêtre d'accueil */
         .accueil { position: fixed; inset: 0; z-index: 2000; overflow-y: auto; background: rgba(29, 26, 22, .55); }
         .accueil main {
             max-width: 640px; margin: 2rem auto; padding: 2rem 1.5rem;
@@ -58,7 +58,7 @@
 
             <template v-if="fini">
                 <h2>Score : {{ score }}</h2>
-                <p class="aide">10 000 − {{ erreurs }} mauvais code(s) × 100 − le temps en secondes<span v-if="aTriche"> − 1 000 (triche)</span></p>
+                <p class="aide">10 000 - {{ erreurs }} mauvais code(s) × 100 - le temps en secondes<span v-if="aTriche"> - 1 000 (triche)</span></p>
                 <form v-if="!scoreEnregistre" @submit.prevent="enregistrerScore">
                     <label for="pseudo">Ton pseudo pour le Hall of fame :</label>
                     <input id="pseudo" v-model="pseudo" maxlength="30" required>
@@ -88,7 +88,7 @@
             </ul>
         </aside>
 
-        <!-- Fenêtre d'accueil : histoire, règles, Hall of fame. « Jouer » la ferme et lance le chrono. -->
+        <!-- Fenêtre d'accueil -->
         <div class="accueil" v-if="!enCours">
             <main>
                 <h1>La recette de papi</h1>
@@ -108,9 +108,8 @@
                 <p><button class="jouer" @click="jouer">Jouer</button></p>
 
                 <h2>Hall of fame</h2>
-                <p class="aide">Score = 10 000 − 1 par seconde de jeu − 100 par mauvais code − 1 000 si la triche a été utilisée.</p>
+                <p class="aide">Score = 10 000 - 1 par seconde de jeu - 100 par mauvais code - 1 000 si la triche a été utilisée.</p>
                 <p v-if="scores.length === 0">Aucun score pour l'instant. Sois le premier !</p>
-                <!-- {{ }} affiche le pseudo comme du texte : un pseudo contenant du HTML n'est pas interprété -->
                 <ol class="hall" v-else>
                     <li v-for="s in scores"><span>{{ s.pseudo }}</span> <b>{{ s.points }}</b></li>
                 </ol>

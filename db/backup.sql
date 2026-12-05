@@ -1,6 +1,4 @@
---
 -- PostgreSQL database dump
---
 
 -- Dumped from database version 17.5 (Debian 17.5-1.pgdg110+1)
 -- Dumped by pg_dump version 17.5 (Debian 17.5-1.pgdg110+1)
@@ -17,92 +15,68 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
---
 -- Name: tiger; Type: SCHEMA; Schema: -; Owner: postgres
---
 
 CREATE SCHEMA tiger;
 
 
 ALTER SCHEMA tiger OWNER TO postgres;
 
---
 -- Name: tiger_data; Type: SCHEMA; Schema: -; Owner: postgres
---
 
 CREATE SCHEMA tiger_data;
 
 
 ALTER SCHEMA tiger_data OWNER TO postgres;
 
---
 -- Name: topology; Type: SCHEMA; Schema: -; Owner: postgres
---
 
 CREATE SCHEMA topology;
 
 
 ALTER SCHEMA topology OWNER TO postgres;
 
---
 -- Name: SCHEMA topology; Type: COMMENT; Schema: -; Owner: postgres
---
 
 COMMENT ON SCHEMA topology IS 'PostGIS Topology schema';
 
 
---
 -- Name: fuzzystrmatch; Type: EXTENSION; Schema: -; Owner: -
---
 
 CREATE EXTENSION IF NOT EXISTS fuzzystrmatch WITH SCHEMA public;
 
 
---
 -- Name: EXTENSION fuzzystrmatch; Type: COMMENT; Schema: -; Owner: 
---
 
 COMMENT ON EXTENSION fuzzystrmatch IS 'determine similarities and distance between strings';
 
 
---
 -- Name: postgis; Type: EXTENSION; Schema: -; Owner: -
---
 
 CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
 
 
---
 -- Name: EXTENSION postgis; Type: COMMENT; Schema: -; Owner: 
---
 
 COMMENT ON EXTENSION postgis IS 'PostGIS geometry and geography spatial types and functions';
 
 
---
 -- Name: postgis_tiger_geocoder; Type: EXTENSION; Schema: -; Owner: -
---
 
 CREATE EXTENSION IF NOT EXISTS postgis_tiger_geocoder WITH SCHEMA tiger;
 
 
---
 -- Name: EXTENSION postgis_tiger_geocoder; Type: COMMENT; Schema: -; Owner: 
---
 
 COMMENT ON EXTENSION postgis_tiger_geocoder IS 'PostGIS tiger geocoder and reverse geocoder';
 
 
---
 -- Name: postgis_topology; Type: EXTENSION; Schema: -; Owner: -
---
 
 CREATE EXTENSION IF NOT EXISTS postgis_topology WITH SCHEMA topology;
 
 
---
 -- Name: EXTENSION postgis_topology; Type: COMMENT; Schema: -; Owner: 
---
 
 COMMENT ON EXTENSION postgis_topology IS 'PostGIS topology spatial types and functions';
 
@@ -111,9 +85,7 @@ SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
---
 -- Name: objet; Type: TABLE; Schema: public; Owner: postgres
---
 
 CREATE TABLE public.objet (
     id integer NOT NULL,
@@ -134,9 +106,7 @@ CREATE TABLE public.objet (
 
 ALTER TABLE public.objet OWNER TO postgres;
 
---
 -- Name: objet_bloque; Type: TABLE; Schema: public; Owner: postgres
---
 
 CREATE TABLE public.objet_bloque (
     id_objet integer NOT NULL,
@@ -149,9 +119,7 @@ CREATE TABLE public.objet_bloque (
 
 ALTER TABLE public.objet_bloque OWNER TO postgres;
 
---
 -- Name: objet_code; Type: TABLE; Schema: public; Owner: postgres
---
 
 CREATE TABLE public.objet_code (
     id_objet integer NOT NULL,
@@ -161,9 +129,7 @@ CREATE TABLE public.objet_code (
 
 ALTER TABLE public.objet_code OWNER TO postgres;
 
---
 -- Name: objet_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
 
 CREATE SEQUENCE public.objet_id_seq
     AS integer
@@ -176,16 +142,12 @@ CREATE SEQUENCE public.objet_id_seq
 
 ALTER SEQUENCE public.objet_id_seq OWNER TO postgres;
 
---
 -- Name: objet_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
 
 ALTER SEQUENCE public.objet_id_seq OWNED BY public.objet.id;
 
 
---
 -- Name: score; Type: TABLE; Schema: public; Owner: postgres
---
 
 CREATE TABLE public.score (
     id integer NOT NULL,
@@ -196,9 +158,7 @@ CREATE TABLE public.score (
 
 ALTER TABLE public.score OWNER TO postgres;
 
---
 -- Name: score_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
 
 CREATE SEQUENCE public.score_id_seq
     AS integer
@@ -211,30 +171,22 @@ CREATE SEQUENCE public.score_id_seq
 
 ALTER SEQUENCE public.score_id_seq OWNER TO postgres;
 
---
 -- Name: score_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
 
 ALTER SEQUENCE public.score_id_seq OWNED BY public.score.id;
 
 
---
 -- Name: objet id; Type: DEFAULT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet ALTER COLUMN id SET DEFAULT nextval('public.objet_id_seq'::regclass);
 
 
---
 -- Name: score id; Type: DEFAULT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.score ALTER COLUMN id SET DEFAULT nextval('public.score_id_seq'::regclass);
 
 
---
 -- Data for Name: objet; Type: TABLE DATA; Schema: public; Owner: postgres
---
 
 INSERT INTO public.objet VALUES (1, 'Pub à Dublin (lettre de papi)', 'recuperable', '0101000020E6100000CA54C1A8A40E19C04E62105839AC4A40', 4, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/2709.svg', 32, 32, 16, 16, true, false, 'Lettre de papi : « Rends-toi à la capitale du pays de la bière. » Un aigle est dessiné dessous. « Quand tout sera terminé, prends une photo de toi avec la tour Eiffel. »');
 INSERT INTO public.objet VALUES (2, 'Contact à Berlin', 'recuperable', '0101000020E6100000166A4DF38ED32A4026E4839ECD424A40', 11, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f4c7.svg', 32, 32, 16, 16, true, false, '« N''importe quoi, la meilleure bière c''est en Belgique ! Mon cousin de Bruxelles a ce que tu cherches. » Il te tend la carte de visite de son cousin.');
@@ -252,9 +204,7 @@ INSERT INTO public.objet VALUES (13, 'Coffre de papi (pub à Dublin)', 'bloque_c
 INSERT INTO public.objet VALUES (14, 'Viaduc Café (av. Daumesnil, Paris 12e)', 'recuperable', '0101000020E610000096438B6CE7FB024023DBF97E6A6C4840', 14, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f37a.svg', 32, 32, 16, 16, false, true, 'Un dernier verre chez le vieil ami de papi : on siffle le tonneau !');
 
 
---
 -- Data for Name: objet_bloque; Type: TABLE DATA; Schema: public; Owner: postgres
---
 
 INSERT INTO public.objet_bloque VALUES (3, 'Je ne reçois que sur recommandation.', 4, 2, NULL);
 INSERT INTO public.objet_bloque VALUES (6, 'Entrée sur invitation.', 7, 5, NULL);
@@ -265,149 +215,107 @@ INSERT INTO public.objet_bloque VALUES (13, 'Il vous faut le code confié au con
 INSERT INTO public.objet_bloque VALUES (4, '« Big Brother is watching you. » De quelle œuvre vient cette phrase ? (4 chiffres)', 5, NULL, '1984');
 
 
---
 -- Data for Name: objet_code; Type: TABLE DATA; Schema: public; Owner: postgres
---
 
 INSERT INTO public.objet_code VALUES (11, '1516');
 
 
---
 -- Data for Name: score; Type: TABLE DATA; Schema: public; Owner: postgres
---
 
 INSERT INTO public.score VALUES (3, 'Mel', 9909);
 INSERT INTO public.score VALUES (5, 'zizou', 8546);
 
 
---
 -- Data for Name: spatial_ref_sys; Type: TABLE DATA; Schema: public; Owner: postgres
---
 
 
 
---
 -- Data for Name: geocode_settings; Type: TABLE DATA; Schema: tiger; Owner: postgres
---
 
 
 
---
 -- Data for Name: pagc_gaz; Type: TABLE DATA; Schema: tiger; Owner: postgres
---
 
 
 
---
 -- Data for Name: pagc_lex; Type: TABLE DATA; Schema: tiger; Owner: postgres
---
 
 
 
---
 -- Data for Name: pagc_rules; Type: TABLE DATA; Schema: tiger; Owner: postgres
---
 
 
 
---
 -- Data for Name: topology; Type: TABLE DATA; Schema: topology; Owner: postgres
---
 
 
 
---
 -- Data for Name: layer; Type: TABLE DATA; Schema: topology; Owner: postgres
---
 
 
 
---
 -- Name: objet_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
 
 SELECT pg_catalog.setval('public.objet_id_seq', 14, true);
 
 
---
 -- Name: score_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
 
 SELECT pg_catalog.setval('public.score_id_seq', 6, true);
 
 
---
 -- Name: topology_id_seq; Type: SEQUENCE SET; Schema: topology; Owner: postgres
---
 
 SELECT pg_catalog.setval('topology.topology_id_seq', 1, false);
 
 
---
 -- Name: objet_bloque objet_bloque_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet_bloque
     ADD CONSTRAINT objet_bloque_pkey PRIMARY KEY (id_objet);
 
 
---
 -- Name: objet_code objet_code_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet_code
     ADD CONSTRAINT objet_code_pkey PRIMARY KEY (id_objet);
 
 
---
 -- Name: objet objet_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet
     ADD CONSTRAINT objet_pkey PRIMARY KEY (id);
 
 
---
 -- Name: score score_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.score
     ADD CONSTRAINT score_pkey PRIMARY KEY (id);
 
 
---
 -- Name: objet_bloque objet_bloque_id_debloquant_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet_bloque
     ADD CONSTRAINT objet_bloque_id_debloquant_fkey FOREIGN KEY (id_debloquant) REFERENCES public.objet(id);
 
 
---
 -- Name: objet_bloque objet_bloque_id_libere_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet_bloque
     ADD CONSTRAINT objet_bloque_id_libere_fkey FOREIGN KEY (id_libere) REFERENCES public.objet(id);
 
 
---
 -- Name: objet_bloque objet_bloque_id_objet_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet_bloque
     ADD CONSTRAINT objet_bloque_id_objet_fkey FOREIGN KEY (id_objet) REFERENCES public.objet(id) ON DELETE CASCADE;
 
 
---
 -- Name: objet_code objet_code_id_objet_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
 
 ALTER TABLE ONLY public.objet_code
     ADD CONSTRAINT objet_code_id_objet_fkey FOREIGN KEY (id_objet) REFERENCES public.objet(id) ON DELETE CASCADE;
 
 
---
 -- PostgreSQL database dump complete
---
 

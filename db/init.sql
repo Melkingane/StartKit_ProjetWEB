@@ -44,7 +44,7 @@ CREATE TABLE score (
 
 -- Scénario
 INSERT INTO objet (id, nom, type, geom, zoom_min, icone_url, icone_largeur, icone_hauteur, ancre_x, ancre_y, depart, final, message) VALUES
-(1,  'Le Puiness, pub de papi',          'recuperable',  ST_SetSRID(ST_MakePoint(-6.26430, 53.34550), 4326), 4,  '/img/icones/01-lettre.png',  44, 44, 22, 22, TRUE,  FALSE,
+(1,  'Lettre trouvée au Le Puiness, pub de papi',          'recuperable',  ST_SetSRID(ST_MakePoint(-6.26430, 53.34550), 4326), 4,  '/img/icones/01-lettre.png',  44, 44, 22, 22, TRUE,  FALSE,
  'Lettre de papi : « Rends-toi à la capitale du pays de la bière. » Un aigle est dessiné dessous. « Quand tout sera terminé, prends une photo de toi avec la tour Eiffel. »'),
 (2,  'Contact à Berlin',                       'recuperable',  ST_SetSRID(ST_MakePoint(13.41320, 52.52190), 4326), 11, '/img/icones/02-carte-visite.png', 44, 44, 22, 22, TRUE,  FALSE,
  '« N''importe quoi, la meilleure bière c''est en Belgique ! Mon cousin de Bruxelles a ce que tu cherches. » Il te tend la carte de visite de son cousin.'),

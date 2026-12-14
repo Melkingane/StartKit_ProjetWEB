@@ -37,6 +37,7 @@
         .accueil h1 { font-size: 3rem; }
         .accueil .note { margin: 2rem 0; }
         .accueil ol { line-height: 1.6; }
+        .lecture main { margin-top: 20vh; }
         .jouer { font-size: 1.3rem; padding: .6rem 1.6rem; transform: rotate(1deg); }
         .hall { font-family: var(--machine); padding-left: 1.5rem; }
         .hall li { border-bottom: 1px dashed var(--encre); padding: .3rem 0; }
@@ -87,6 +88,14 @@
                 </li>
             </ul>
         </aside>
+
+        <!-- Fenêtre centrale : chaque nouveau message s'affiche ici, OK le renvoie dans la note à droite -->
+        <div class="accueil lecture" v-if="lecture">
+            <main>
+                <div class="note">{{ message }}</div>
+                <p><button @click="lecture = false">OK</button></p>
+            </main>
+        </div>
 
         <!-- Fenêtre d'accueil -->
         <div class="accueil" v-if="!enCours">

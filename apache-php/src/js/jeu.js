@@ -6,6 +6,7 @@ createApp({
             inventaire: [],
             selection: null,     // id de l'objet sélectionné dans l'inventaire
             message: 'Clique sur les objets de la carte. Zoome pour en découvrir d\'autres.',
+            lecture: false,      // fenêtre centrale du message ouverte
             objetCode: null,     // objet dont le formulaire de code est ouvert
             codeSaisi: '',
             enCours: false,
@@ -103,13 +104,13 @@ createApp({
                 case 'recuperable':
                     this.retirerObjet(objet);
                     this.inventaire.push(objet);
-                    this.message = objet.message ?? `Tu as récupéré : ${objet.nom}.`;
+                    this.message = objet.message ?? `Tu as récupéré : ${objet.nom}.`; this.lecture = true;
                     if (objet.final) this.terminer();
                     break;
 
                 // Code : affiche le code
                 case 'code':
-                    this.message = `${objet.message ?? objet.nom} Code : ${objet.code}`;
+                    this.message = `${objet.message ?? objet.nom} Code : ${objet.code}`; this.lecture = true;
                     break;
 
                 // Bloqué par objet : s'ouvre avec le bon objet sélectionné, sinon indice
@@ -122,7 +123,7 @@ createApp({
                         fetch(`/api/objets/${objet.id_debloquant}`)
                             .then(reponse => reponse.json())
                             .then(bloquant => {
-                                this.message = `${objet.nom} est bloqué. Il te faut : ${bloquant.nom}. Indice : ${objet.indice}`;
+                                this.message = `${objet.nom} est bloqué. Il te faut : ${bloquant.nom}. Indice : ${objet.indice}`; this.lecture = true;
                             });
                     }
                     break;
@@ -134,7 +135,7 @@ createApp({
                         .then(objetCode => {
                             this.objetCode = objetCode;
                             this.codeSaisi = '';
-                            this.message = `${objetCode.nom} est verrouillé par un code. Indice : ${objetCode.indice}`;
+                            this.message = `${objetCode.nom} est verrouillé par un code. Indice : ${objetCode.indice}`; this.lecture = true;
                         });
                     break;
             }
@@ -148,7 +149,7 @@ createApp({
                 this.debloquer(objet);
             } else {
                 this.erreurs++;
-                this.message = `Mauvais code. Indice : ${this.objetCode.indice}`;
+                this.message = `Mauvais code. Indice : ${this.objetCode.indice}`; this.lecture = true;
             }
         },
 
@@ -159,7 +160,7 @@ createApp({
                 .then(reponse => reponse.json())
                 .then(libere => {
                     this.ajouterObjet(libere);
-                    this.message = objet.message ?? `${objet.nom} s'ouvre ! Un nouvel objet est apparu : ${libere.nom}.`;
+                    this.message = objet.message ?? `${objet.nom} s'ouvre ! Un nouvel objet est apparu : ${libere.nom}.`; this.lecture = true;
                 });
         },
 
@@ -173,7 +174,7 @@ createApp({
             const secondes = Math.round((Date.now() - this.debut) / 1000);
             this.score = Math.max(0, 10000 - secondes - 100 * this.erreurs - (this.aTriche ? 1000 : 0));
             this.fini = true;
-            this.message += ` Bravo, tu as terminé la partie en ${Math.floor(secondes / 60)} min ${secondes % 60} s !`;
+            this.message += ` Bravo, tu as terminé la partie en ${Math.floor(secondes / 60)} min ${secondes % 60} s !`; this.lecture = true;
         },
 
         // Envoie le score à l'API
@@ -184,7 +185,7 @@ createApp({
                 body: JSON.stringify({ pseudo: this.pseudo, points: this.score }),
             }).then(reponse => {
                 if (reponse.ok) this.scoreEnregistre = true;
-                else this.message = 'Le score n\'a pas pu être enregistré.';
+                else { this.message = 'Le score n\'a pas pu être enregistré.'; this.lecture = true; }
             });
         },
     },

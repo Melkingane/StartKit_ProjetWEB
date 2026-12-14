@@ -151,5 +151,5 @@ Objets visibles au départ : 1, 2, 3, 6, 8, 10 et 12.
 ## Crédits
 
 - Fond de carte : © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright)
-- Icônes : [Twemoji](https://github.com/jdecked/twemoji), licence CC-BY 4.0
+- Icônes : générées par IA (ChatGPT), dans `apache-php/src/img/icones/`
 - Leaflet, Vue.js, FlightPHP

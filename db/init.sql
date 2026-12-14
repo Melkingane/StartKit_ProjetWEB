@@ -44,7 +44,7 @@ CREATE TABLE score (
 
 -- Scénario
 INSERT INTO objet (id, nom, type, geom, zoom_min, icone_url, icone_largeur, icone_hauteur, ancre_x, ancre_y, depart, final, message) VALUES
-(1,  'Pub à Dublin (lettre de papi)',          'recuperable',  ST_SetSRID(ST_MakePoint(-6.26430, 53.34550), 4326), 4,  'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/2709.svg',  32, 32, 16, 16, TRUE,  FALSE,
+(1,  'Le Puiness, pub de papi',          'recuperable',  ST_SetSRID(ST_MakePoint(-6.26430, 53.34550), 4326), 4,  'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/2709.svg',  32, 32, 16, 16, TRUE,  FALSE,
  'Lettre de papi : « Rends-toi à la capitale du pays de la bière. » Un aigle est dessiné dessous. « Quand tout sera terminé, prends une photo de toi avec la tour Eiffel. »'),
 (2,  'Contact à Berlin',                       'recuperable',  ST_SetSRID(ST_MakePoint(13.41320, 52.52190), 4326), 11, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f4c7.svg', 32, 32, 16, 16, TRUE,  FALSE,
  '« N''importe quoi, la meilleure bière c''est en Belgique ! Mon cousin de Bruxelles a ce que tu cherches. » Il te tend la carte de visite de son cousin.'),
@@ -57,7 +57,7 @@ INSERT INTO objet (id, nom, type, geom, zoom_min, icone_url, icone_largeur, icon
 (6,  'Fête du houblon (Haguenau)',             'bloque_objet', ST_SetSRID(ST_MakePoint(7.78949, 48.81427), 4326),  14, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f37b.svg', 32, 32, 16, 16, TRUE,  FALSE,
  'Le code a été volé ! Le voleur « parlait de Mickey » et a laissé tomber son billet. Récupérez-le.'),
 (7,  'Billet du voleur',                       'recuperable',  ST_SetSRID(ST_MakePoint(7.78969, 48.81447), 4326),  14, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f3ab.svg', 32, 32, 16, 16, FALSE, FALSE,
- 'Billet de train Haguenau → *Destination barré*, rappel : le voleur parlait de mickey.'),
+ 'Billet de train Haguenau → *Destination barrée*, rappel : le voleur parlait de mickey.'),
 (8,  'Le voleur (gare Marne-la-Vallée–Chessy)', 'bloque_objet', ST_SetSRID(ST_MakePoint(2.78260, 48.86980), 4326),  14, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f9b9.svg', 32, 32, 16, 16, TRUE,  FALSE,
  'Voleur intercepté ! Il a laissé tomber une carte chiffrée…'),
 (9,  'Carte chiffrée',                         'recuperable',  ST_SetSRID(ST_MakePoint(2.78280, 48.87000), 4326),  14, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f5fa.svg', 32, 32, 16, 16, FALSE, FALSE,
@@ -68,7 +68,7 @@ INSERT INTO objet (id, nom, type, geom, zoom_min, icone_url, icone_largeur, icon
  'Journal d''époque sur la loi de pureté de la bière : datant de 1516. « Pour fêter la trouvaille de ce code, comme papi vous l''avez demandé allez prendre une photo sur la tour Eiffel. »'),
 (12, 'Tour Eiffel',                            'bloque_objet', ST_SetSRID(ST_MakePoint(2.29450, 48.85840), 4326),  15, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f4f7.svg', 32, 32, 16, 16, TRUE,  FALSE,
  'Photo prise pour papi ! Direction le pub.'),
-(13, 'Coffre de papi (pub à Dublin)',          'bloque_code',  ST_SetSRID(ST_MakePoint(-6.26420, 53.34560), 4326), 8, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f512.svg', 32, 32, 16, 16, FALSE, FALSE,
+(13, 'Coffre sous le Puiness',          'bloque_code',  ST_SetSRID(ST_MakePoint(-6.26420, 53.34560), 4326), 8, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f512.svg', 32, 32, 16, 16, FALSE, FALSE,
  'La recette est détenue depuis toutes ces années par les maîtres brasseurs du Viaduc Café. Direction le 12e arrondissement !'),
 (14, 'Viaduc Café (av. Daumesnil, Paris 12e)', 'recuperable',  ST_SetSRID(ST_MakePoint(2.37300, 48.84700), 4326),  14, 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f37a.svg', 32, 32, 16, 16, FALSE, TRUE,
  'Un dernier verre chez le vieil ami de papi : on siffle le tonneau !');
